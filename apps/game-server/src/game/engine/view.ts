@@ -1,4 +1,12 @@
-import type { Game, GameMessage, GamePlayer, GameRoom, GameTurn, GameWord } from '@mindtag/database';
+import type {
+  Game,
+  GameMessage,
+  GamePlayer,
+  GameRoom,
+  GameTurn,
+  GameWord,
+  PrismaClient,
+} from '@mindtag/database';
 import { decryptWord } from '@mindtag/game-logic';
 import type { TurnPhase } from '@mindtag/shared';
 import { config } from '../../config.js';
@@ -96,14 +104,7 @@ export function buildPlayerView(game: GameBundle, viewerPlayerId: string): Playe
   };
 }
 
-export async function loadGameBundle(
-  prisma: {
-    game: {
-      findUnique: (args: unknown) => Promise<GameBundle | null>;
-    };
-  },
-  gameId: string,
-) {
+export async function loadGameBundle(prisma: PrismaClient, gameId: string): Promise<GameBundle | null> {
   return prisma.game.findUnique({
     where: { id: gameId },
     include: {
